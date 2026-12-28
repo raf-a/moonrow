@@ -2,7 +2,7 @@
 
 The `/release` skill walks through all of this: it checks `main`, writes the notes, tags, waits for the workflow and checks the draft it makes. By hand:
 
-1. Make sure `main` is green in CI, and that `scripts/check-release-scan.sh` shows no alerts (see [Code scanning](#code-scanning)).
+1. Make sure `main` is green in CI. To find code scanning alerts before tagging, scan main by hand first (see [Code scanning](#code-scanning)).
 2. Write the release notes in `docs/release-notes/1.2.0.md` (see [Release notes](#release-notes)) and commit them.
 3. Tag and push:
 
@@ -33,11 +33,11 @@ To see them in Sparkle's own window, put that page in a test appcast (as in [Tes
 
 ## Code scanning
 
-CodeQL scans the workflows on every pull request (`codeql.yml`, under a minute) and the Swift code on main (`codeql-swift.yml`), after each push that changes `Sources/`, `Package.swift` or `Package.resolved`, every Monday, and on demand (Actions → CodeQL Swift → Run workflow). The Swift scan has to watch a full build, about 20 minutes, so pull requests don't wait for it.
+CodeQL runs only for a release, or by hand (Actions → CodeQL or CodeQL Swift → Run workflow). `codeql.yml` scans the workflows in under a minute; `codeql-swift.yml` scans the Swift code and has to watch a full build, 20 to 30 minutes. Pushes, pull requests and schedules don't start either.
 
-A release scans its own tag: the Release workflow runs both scans alongside the build, and its `publish` job drafts the release only when all three passed and `scripts/check-release-scan.sh <tag ref> <commit>` finds both scans of that commit and no open CodeQL alert that's an error, or a security alert rated high or critical. A release takes about 20 minutes, the length of the Swift scan. If an alert blocks it, fix it on main (or dismiss it on GitHub if it's a false positive), then delete the tag and tag again; nothing was drafted.
+A release scans its own tag: the Release workflow runs both scans alongside the build, and its `publish` job drafts the release only when all three passed and `scripts/check-release-scan.sh <tag ref> <commit>` finds both scans of that commit and no open CodeQL alert that's an error, or a security alert rated high or critical. A release takes at least as long as the Swift scan. If an alert blocks it, fix it on main (or dismiss it on GitHub if it's a false positive), then delete the tag and tag again; nothing was drafted.
 
-`scripts/check-release-scan.sh` on its own checks main's latest scans and alerts, a quick look before tagging.
+`scripts/check-release-scan.sh` on its own checks main's latest scans and alerts. They're only as recent as the last time both workflows ran on main by hand, so run them there first for an early look before tagging.
 
 ## Signing and notarization
 

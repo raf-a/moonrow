@@ -2,7 +2,8 @@
 # Checks a ref's CodeQL results before a release: both scans (Swift and the workflows) must have
 # analysed the expected commit, and there must be no open alert that's an error, or a security
 # alert rated high or critical. The Release workflow runs it on the tag, after scanning it; the
-# release skill runs it on main before tagging, as an early warning.
+# release skill runs it on main before tagging, as an early warning; main is scanned only by hand,
+# so its results can be old.
 # Usage: scripts/check-release-scan.sh [<ref> [<commit>]]
 #   ref     a full ref, refs/heads/main (the default) or refs/tags/v1.2.0
 #   commit  the commit its scans must have analysed; by default the newest one scanned
